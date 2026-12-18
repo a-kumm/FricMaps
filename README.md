@@ -4,6 +4,7 @@
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![QGIS](https://img.shields.io/badge/QGIS-%E2%89%A5%203.28-93b023.svg)](https://qgis.org)
 [![Version](https://img.shields.io/badge/version-1.2.1-informational.svg)](CHANGELOG.md)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25391815.svg)](https://doi.org/10.5281/zenodo.25391815)
 
 
 > 🎉 **FricMaps is now available on the official QGIS plugin repository!**
@@ -398,7 +399,7 @@ python -m unittest discover -s tests -v
 
 ## Citation
 
-If you use FricMaps in academic work, please cite it. Citation metadata is provided in [`CITATION.cff`](CITATION.cff), and GitHub can generate a formatted citation from the *Cite this repository* button.
+If you use FricMaps in academic work, please cite it. Version 1.2.1 is archived on Zenodo ([10.5281/zenodo.25391815](https://doi.org/10.5281/zenodo.25391815)) and the test dataset separately ([10.5281/zenodo.25386978](https://doi.org/10.5281/zenodo.25386978)). Citation metadata is provided in [`CITATION.cff`](CITATION.cff), and GitHub can generate a formatted citation from the *Cite this repository* button.
 
 ## Contributing
 
