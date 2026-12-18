@@ -4,6 +4,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.2.1] - 2026-12-18
+
+### Fixed
+- Removal of transport segments at wildlife crossing structures: a selected
+  structure now removes only the segments of its own infrastructure type (road or
+  railway) that intersect its 10 m buffer. Segments of the other type were removed
+  as well, so that ground-level roads passing under a railway structure disappeared
+  from the land-cover and resistance rasters.
+- Scenario reconstruction: neighbours belonging to the removed classes are now
+  ignored in the 11 x 11 window, in addition to NoData and maximum-resistance
+  pixels. Wide infrastructures could be rebuilt partly from their own pixels; on the
+  Epinal road network, the share of infrastructure pixels keeping their original
+  value falls from 9.7 % to 0.4 %.
+
+On the test dataset, these corrections change 0.001 % of the land-cover and
+resistance pixels (roads restored near railway structures) and 6.9 % of the
+infrastructure pixels of the transport scenarios.
+
+### Added
+- `tests/test_verification.py`: verification, on synthetic inputs whose correct
+  output is known, of the attribute-dependent buffering of roads and railways, the
+  removal of segments at crossing structures and the scenario reconstruction.
+- `tools/demo_scenario_reconstruction.py`: reconstruction test on synthetic roads
+  drawn across the Epinal resistance surface (see the *Scenarios* section of the
+  README).
+- README: *Scenarios*, *Performance*, *Software architecture*, *Extending FricMaps*
+  and *Tests* sections, and a user guide with annotated screenshots of the four tabs.
+
 ## [1.2.0] - 2026-10-24
 
 ### Added

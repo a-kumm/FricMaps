@@ -1549,9 +1549,16 @@ def process_linear_transport_infrastructure(
         }
 
         delete_road_natures, delete_rail_natures = set(), set()
+        # Buffers kept separately for road and rail structures, so that a road segment is
+        # only removed by the buffer of a road structure, and a railway segment only by the
+        # buffer of a railway structure (a road passing under a railway bridge is kept).
+        road_geom, rail_geom = None, None
         orfeh_fields = [fi.name() for fi in orfeh_buf.fields()]
         has_pass = "OA_Franc_p" in orfeh_fields
         has_type = "ILT_Type" in orfeh_fields
+
+        def _union(acc, geom):
+            return QgsGeometry(geom) if acc is None else acc.combine(geom)
 
         for f in orfeh_buf.getFeatures():
             if has_pass:
@@ -1562,10 +1569,16 @@ def process_linear_transport_infrastructure(
             lti_type = rail_synonyms.get(raw_type, merge_roads.get(raw_type, raw_type))
             if lti_type in correspondence_types:
                 targets = correspondence_types[lti_type]
+                geom = f.geometry()
+                if geom is None or geom.isEmpty():
+                    continue
+                geom = geom.makeValid()
                 if lti_type in ("voie ferree", "lgv"):
                     delete_rail_natures.update(targets)
+                    rail_geom = _union(rail_geom, geom)
                 else:
                     delete_road_natures.update(targets)
+                    road_geom = _union(road_geom, geom)
 
         def _copy_filtered(src: QgsVectorLayer, is_road: bool) -> QgsVectorLayer:
             out = QgsVectorLayer(
@@ -1580,14 +1593,15 @@ def process_linear_transport_infrastructure(
 
             n_idx = src.fields().indexFromName("NATURE")
             tgt = delete_road_natures if is_road else delete_rail_natures
+            mask = road_geom if is_road else rail_geom
 
             feats_keep = []
             for g in src.getFeatures():
                 nat = str(g["NATURE"]).upper() if n_idx >= 0 else ""
-                if nat not in tgt:
+                if nat not in tgt or mask is None:
                     feats_keep.append(g)
                 else:
-                    if not g.geometry().intersects(orf_geom):
+                    if not g.geometry().intersects(mask):
                         feats_keep.append(g)
 
             if feats_keep:

@@ -1151,10 +1151,13 @@ def apply_building_distance_weighting(
 
 
 def replace_obstacle_friction_by_local_interp(
-    path_friction, path_classes, target_class_codes, path_output, nodata_value=0, window_size=10
+    path_friction, path_classes, target_class_codes, path_output, nodata_value=0, window_size=11
 ):
     """
     Replace target pixels by the modal (most frequent) value of their neighbours.
+    Neighbours that belong to the target classes themselves are ignored, so that
+    the removed obstacle cannot be reproduced from its own pixels; NoData, NaN and
+    maximum-resistance (10000) neighbours are ignored as well.
     Utilise NumPy pur (np.unique) au lieu de scipy.stats.mode.
     """
     print(f"\n🔄 Obstacle interpolation {target_class_codes} (native NumPy)...")
@@ -1175,6 +1178,8 @@ def replace_obstacle_friction_by_local_interp(
 
     pad = window_size // 2
     padded_friction = np.pad(friction, pad_width=pad, mode="reflect")
+    # Same padding for the target mask, so that target-class neighbours can be excluded
+    padded_target = np.pad(mask_target, pad_width=pad, mode="reflect")
     result = friction.copy()
 
     target_indices = np.argwhere(mask_target)
@@ -1183,12 +1188,16 @@ def replace_obstacle_friction_by_local_interp(
     for idx, (i, j) in enumerate(target_indices):
         i_p, j_p = i + pad, j + pad
         window = padded_friction[i_p - pad : i_p + pad + 1, j_p - pad : j_p + pad + 1].flatten()
+        is_target = padded_target[i_p - pad : i_p + pad + 1, j_p - pad : j_p + pad + 1].flatten()
 
         # Exclude the centre pixel
         window = np.delete(window, len(window) // 2)
+        is_target = np.delete(is_target, len(is_target) // 2)
 
-        # Filtres voisins (Pas de NoData, Pas de 10000, Pas de NaN)
-        valid_neighbors = window[(window != nodata_value) & (window != 10000) & (~np.isnan(window))]
+        # Valid neighbours: not in a target class, not NoData, not 10000, not NaN
+        valid_neighbors = window[
+            (~is_target) & (window != nodata_value) & (window != 10000) & (~np.isnan(window))
+        ]
 
         if valid_neighbors.size > 0:
             # --- MODE AVEC NUMPY PUR ---
